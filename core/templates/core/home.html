@@ -1,0 +1,362 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Zorbl — Build and deploy applications from one workspace{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'core/css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero">
+    <div class="grid-bg" aria-hidden="true"></div>
+    <div class="container hero-grid">
+        <div class="hero-copy reveal">
+            <a href="#workflow" class="badge-pill">
+                <i class="dot-live"></i>
+                <span>Platform Preview · Now in active development</span>
+                <span aria-hidden="true">→</span>
+            </a>
+
+            <h1>Your cloud workspace.<br><span class="text-muted">Built for shipping.</span></h1>
+
+            <p class="lead">
+                Connect your repository, configure environments, and monitor deployments
+                from one clean interface—without juggling fragmented infrastructure tools.
+            </p>
+
+            <div class="hero-actions">
+                <a class="btn btn-primary" href="/register/">
+                    Start building
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                </a>
+                <a class="btn btn-secondary" href="#workflow">See how it works</a>
+            </div>
+
+            <div class="hero-meta">
+                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Git-native deploys</span>
+                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Zero-config TLS</span>
+                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Real-time logs</span>
+            </div>
+        </div>
+
+        <!-- Interactive Console Preview -->
+        <div class="hero-visual reveal">
+            <div class="console-window">
+                <div class="console-header">
+                    <div class="console-title">
+                        <span class="traffic-lights"><i></i><i></i><i></i></span>
+                        <span class="mono">zorbl / acme-api</span>
+                    </div>
+                    <span class="status-pill"><i class="dot-live"></i> Live</span>
+                </div>
+
+                <div class="console-tabs" role="tablist">
+                    <button class="console-tab is-active" role="tab" aria-selected="true" data-tab="deploy">Build Logs</button>
+                    <button class="console-tab" role="tab" aria-selected="false" data-tab="network">Network</button>
+                    <button class="console-tab" role="tab" aria-selected="false" data-tab="env">Environment</button>
+                </div>
+
+                <div class="console-body">
+                    <div class="console-meta-bar">
+                        <div>
+                            <span class="meta-label">DEPLOYMENT</span>
+                            <strong class="mono">main · 8f2a1c4</strong>
+                        </div>
+                        <div>
+                            <span class="meta-label">DOMAIN</span>
+                            <strong class="mono">acme-api.zorbl.app</strong>
+                        </div>
+                        <div>
+                            <span class="meta-label">REGION</span>
+                            <strong class="mono">iad-1 (US East)</strong>
+                        </div>
+                    </div>
+
+                    <!-- Tab 1: Logs -->
+                    <div class="tab-panel is-active" data-panel="deploy">
+                        <div class="log-stream mono">
+                            <div class="log-line"><span>14:02:11</span> Cloning repository github.com/acme/api (main)</div>
+                            <div class="log-line"><span>14:02:13</span> Detected Python 3.12 · Django 5.1</div>
+                            <div class="log-line"><span>14:02:16</span> Installing dependencies from requirements.txt</div>
+                            <div class="log-line"><span>14:02:21</span> Running collectstatic and database checks</div>
+                            <div class="log-line log-ok"><span>14:02:24</span> ✓ Build completed in 13.2s · Image pushed</div>
+                            <div class="log-line log-accent"><span>14:02:26</span> → Routing traffic to acme-api.zorbl.app<i class="cursor"></i></div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Network -->
+                    <div class="tab-panel" data-panel="network">
+                        <div class="network-panel">
+                            <div class="metric-row">
+                                <div><span class="meta-label">P95 LATENCY</span><strong>42 ms</strong></div>
+                                <div><span class="meta-label">UPTIME (30D)</span><strong>99.98%</strong></div>
+                                <div><span class="meta-label">HTTP STATUS</span><strong class="text-ok">200 OK</strong></div>
+                            </div>
+                            <svg class="mini-chart" viewBox="0 0 400 90" fill="none" aria-label="Latency chart">
+                                <path d="M0 70 H400 M0 45 H400 M0 20 H400" stroke="var(--border)" stroke-dasharray="3 3"/>
+                                <path class="chart-stroke" d="M0 62 L40 58 L80 61 L120 48 L160 52 L200 41 L240 44 L280 35 L320 39 L360 28 L400 31" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <circle cx="400" cy="31" r="4" fill="var(--accent)"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Env -->
+                    <div class="tab-panel" data-panel="env">
+                        <div class="env-list mono">
+                            <div><span>DATABASE_URL</span><code>postgres://••••••••••</code></div>
+                            <div><span>DJANGO_SETTINGS_MODULE</span><code>config.settings.prod</code></div>
+                            <div><span>SECRET_KEY</span><code>••••••••••••••••••••</code></div>
+                            <div><span>ALLOWED_HOSTS</span><code>acme-api.zorbl.app</code></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stack Strip -->
+<section class="stack-strip" aria-label="Supported runtimes">
+    <div class="container stack-inner">
+        <span class="stack-label">BUILT FOR MODERN STACKS</span>
+        <div class="stack-items mono">
+            <span>Python / Django</span>
+            <span>Node.js</span>
+            <span>Next.js</span>
+            <span>Go</span>
+            <span>Docker</span>
+            <span>PostgreSQL</span>
+        </div>
+    </div>
+</section>
+
+<!-- Features Bento Grid -->
+<section class="section" id="features">
+    <div class="container">
+        <div class="section-header reveal">
+            <span class="eyebrow">PLATFORM CAPABILITIES</span>
+            <h2>Everything to ship.<br><span class="text-muted">Nothing in your way.</span></h2>
+            <p>Designed around a clean developer workflow—from your first push to production monitoring.</p>
+        </div>
+
+        <div class="bento-grid">
+            <!-- Card 1 (Wide): Git Pipeline -->
+            <article class="bento-card bento-wide reveal">
+                <div class="bento-visual">
+                    <svg class="pipeline-svg" viewBox="0 0 520 150" fill="none" role="img" aria-label="Git commit to live deployment diagram">
+                        <!-- Grid lines -->
+                        <path d="M40 75 H480" stroke="var(--border)" stroke-width="1.5"/>
+                        <path class="flow-path" d="M110 75 H260 H410" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 6"/>
+
+                        <!-- Node 1: Git Push -->
+                        <g transform="translate(50, 45)">
+                            <rect width="60" height="60" rx="12" fill="var(--surface-2)" stroke="var(--border-strong)"/>
+                            <path d="M30 20v20m0-20a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 20a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm10-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-10 4c5 0 10-2 10-8" transform="translate(0, 2)" stroke="var(--text)" stroke-width="1.6" stroke-linecap="round"/>
+                            <text x="30" y="82" text-anchor="middle" class="svg-label">git push</text>
+                        </g>
+
+                        <!-- Node 2: Build -->
+                        <g transform="translate(230, 45)">
+                            <rect width="60" height="60" rx="12" fill="var(--surface-2)" stroke="var(--accent)"/>
+                            <path d="M22 30h16M30 22v16" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                            <rect x="20" y="20" width="20" height="20" rx="4" stroke="var(--accent)" stroke-width="1.5"/>
+                            <text x="30" y="82" text-anchor="middle" class="svg-label">build container</text>
+                        </g>
+
+                        <!-- Node 3: Live -->
+                        <g transform="translate(410, 45)">
+                            <rect width="60" height="60" rx="12" fill="var(--surface-2)" stroke="var(--ok)"/>
+                            <path d="M22 31l5 5 11-11" stroke="var(--ok)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <text x="30" y="82" text-anchor="middle" class="svg-label">live url</text>
+                        </g>
+                    </svg>
+                </div>
+                <div class="bento-copy">
+                    <span class="card-tag mono">01 · GIT WORKFLOW</span>
+                    <h3>Push to deploy automatically</h3>
+                    <p>Connect your GitHub repository and branch. Every commit triggers a reproducible build with zero manual SSH or server babysitting.</p>
+                </div>
+            </article>
+
+            <!-- Card 2: Environment Config -->
+            <article class="bento-card reveal">
+                <div class="bento-visual">
+                    <div class="env-mini mono">
+                        <div class="env-row"><span>API_KEY</span><span class="masked">sk_live_••••9a2</span></div>
+                        <div class="env-row"><span>REDIS_URL</span><span class="masked">redis://••••:6379</span></div>
+                        <div class="env-row"><span>DEBUG</span><span class="val-ok">False</span></div>
+                    </div>
+                </div>
+                <div class="bento-copy">
+                    <span class="card-tag mono">02 · CONFIGURATION</span>
+                    <h3>Encrypted environment variables</h3>
+                    <p>Manage secrets and runtime settings per service from one panel without committing `.env` files.</p>
+                </div>
+            </article>
+
+            <!-- Card 3: Observability -->
+            <article class="bento-card reveal">
+                <div class="bento-visual">
+                    <div class="log-mini mono">
+                        <div><i class="dot-live"></i> GET /api/v1/projects <b>200</b> <em>18ms</em></div>
+                        <div><i class="dot-live"></i> POST /api/v1/deploys <b>201</b> <em>42ms</em></div>
+                        <div><i class="dot-live"></i> GET /healthz <b>200</b> <em>4ms</em></div>
+                    </div>
+                </div>
+                <div class="bento-copy">
+                    <span class="card-tag mono">03 · OBSERVABILITY</span>
+                    <h3>Real-time build &amp; runtime logs</h3>
+                    <p>Inspect build output, request latency, and service health in real time so issues never hide in the dark.</p>
+                </div>
+            </article>
+
+            <!-- Card 4 (Wide): Edge & Health Chart -->
+            <article class="bento-card bento-wide reveal">
+                <div class="bento-visual chart-visual">
+                    <div class="chart-head">
+                        <span class="mono">GLOBAL RESPONSE TIME</span>
+                        <strong class="mono">38 ms <small class="text-ok">↓ 12%</small></strong>
+                    </div>
+                    <svg class="area-chart" viewBox="0 0 520 110" fill="none" role="img" aria-label="Application response time chart">
+                        <defs>
+                            <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.22"/>
+                                <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M0 85 H520 M0 55 H520 M0 25 H520" stroke="var(--border)" stroke-width="1"/>
+                        <path d="M0 78 C50 74, 70 62, 120 64 C170 66, 190 44, 250 48 C310 52, 340 34, 400 36 C450 38, 480 22, 520 26 V110 H0 Z" fill="url(#areaGrad)"/>
+                        <path class="chart-stroke" d="M0 78 C50 74, 70 62, 120 64 C170 66, 190 44, 250 48 C310 52, 340 34, 400 36 C450 38, 480 22, 520 26" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="bento-copy">
+                    <span class="card-tag mono">04 · MONITORING</span>
+                    <h3>Instant visibility into service health</h3>
+                    <p>Track response times, uptime checks, and deployment history across every project in your workspace.</p>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- Workflow Section -->
+<section class="section section-bordered" id="workflow">
+    <div class="container">
+        <div class="section-header reveal">
+            <span class="eyebrow">HOW IT WORKS</span>
+            <h2>From commit to production<br><span class="text-muted">in three predictable steps.</span></h2>
+        </div>
+
+        <div class="steps-grid">
+            <article class="step-card reveal">
+                <span class="step-num mono">01</span>
+                <h3>Connect your repository</h3>
+                <p>Link your GitHub account, select a repository and branch, and Zorbl detects your framework automatically.</p>
+            </article>
+
+            <article class="step-card reveal">
+                <span class="step-num mono">02</span>
+                <h3>Configure build &amp; secrets</h3>
+                <p>Review your build and start commands, add environment variables, and choose your target region.</p>
+            </article>
+
+            <article class="step-card reveal">
+                <span class="step-num mono">03</span>
+                <h3>Ship &amp; manage</h3>
+                <p>Watch live build logs, inspect your deployed URL, and manage rollbacks or restarts from your dashboard.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- Workloads -->
+<section class="section" id="workloads">
+    <div class="container workloads-grid">
+        <div class="section-header reveal">
+            <span class="eyebrow">WORKLOADS</span>
+            <h2>One workspace.<br><span class="text-muted">Every service type.</span></h2>
+            <p>Organize full-stack web apps, REST/GraphQL APIs, and background workers under a single roof.</p>
+            <a class="btn btn-secondary" href="/register/">Create your workspace →</a>
+        </div>
+
+        <div class="workload-list reveal">
+            <div class="workload-item">
+                <div class="workload-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>
+                </div>
+                <div>
+                    <h3>Web Services</h3>
+                    <p>Full-stack Django, Next.js, and server-rendered applications with HTTPS.</p>
+                </div>
+            </div>
+
+            <div class="workload-item">
+                <div class="workload-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                </div>
+                <div>
+                    <h3>APIs &amp; Microservices</h3>
+                    <p>Scalable backend services with clean health checks and structured logs.</p>
+                </div>
+            </div>
+
+            <div class="workload-item">
+                <div class="workload-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </div>
+                <div>
+                    <h3>Background Workers</h3>
+                    <p>Queues, cron jobs, and asynchronous tasks running reliably alongside your app.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ -->
+<section class="section section-bordered" id="faq">
+    <div class="container faq-container">
+        <div class="section-header centered reveal">
+            <span class="eyebrow">FAQ</span>
+            <h2>Common questions</h2>
+        </div>
+
+        <div class="faq-list reveal">
+            <details class="faq-item">
+                <summary>What is Zorbl?</summary>
+                <p>Zorbl is a developer platform built with Django, designed to bring project organization, authentication, and deployment workflows into one clean dashboard.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Can I deploy a GitHub repository right now?</summary>
+                <p>GitHub OAuth and repository deployment pipelines are currently being built incrementally. This homepage is the front-end foundation while backend services are wired up.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Will Zorbl support custom domains?</summary>
+                <p>Yes, custom domains with automated TLS certificates are on the roadmap once the core deployment runner is in place.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Is Zorbl free to use?</summary>
+                <p>Zorbl is currently a learning-oriented developer platform project. Access and tier details will be shared as the workspace opens up.</p>
+            </details>
+        </div>
+    </div>
+</section>
+
+<!-- Final CTA -->
+<section class="section">
+    <div class="container">
+        <div class="cta-box reveal">
+            <div class="grid-bg" aria-hidden="true"></div>
+            <span class="eyebrow">GET STARTED</span>
+            <h2>Ready to ship your next project?</h2>
+            <p>Create an account to explore the workspace and follow along as new deployment features land.</p>
+            <div class="cta-actions">
+                <a class="btn btn-primary" href="/register/">Create free account</a>
+                <a class="btn btn-secondary" href="/login/">Log in</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

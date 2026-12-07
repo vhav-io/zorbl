@@ -1,0 +1,26 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>500 - Something went wrong on our end Zorbl</title>
+    <link rel="stylesheet" href="{% static 'core/css/tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/error.css' %}">
+
+</head>
+<body>
+    <main class="error-shell">
+        <div class="error-card">
+            <div class="error-code">500</div>
+            <h1>Page not found</h1>
+            <p>Something went wrong on our end</p>
+            <div style="display:flex; justify-content:center; gap:10px;">
+                <a class="btn btn-primary btn-sm" href="/dashboard/">Go to Dashboard</a>
+                <a class="btn btn-secondary btn-sm" href="/">Home</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

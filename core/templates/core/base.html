@@ -1,0 +1,82 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Deploy, manage, and scale your applications from one unified developer platform.">
+    <title>{% block title %}Zorbl — Developer Cloud Platform{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'core/css/tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/components.css' %}">
+    {% block extra_css %}{% endblock %}
+    <script src="{% static 'core/js/main.js' %}" defer></script>
+
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="/" aria-label="Zorbl home">
+                <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect width="24" height="24" rx="6" fill="currentColor"/>
+                    <path d="M7 8.5h10l-7.5 7h7.5" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>zorbl</span>
+            </a>
+
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="#features">Platform</a>
+                <a href="#workflow">Workflow</a>
+                <a href="#workloads">Workloads</a>
+                <a href="#faq">FAQ</a>
+            </nav>
+
+            <div class="nav-actions">
+                <a class="nav-login" href="/login/">Log in</a>
+                <a class="btn btn-primary btn-sm" href="/register/">Start deploying</a>
+                <button class="icon-btn menu-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M4 7h16M4 17h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <a class="brand" href="/">
+                    <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <rect width="24" height="24" rx="6" fill="currentColor"/>
+                        <path d="M7 8.5h10l-7.5 7h7.5" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>zorbl</span>
+                </a>
+                <p>Unified cloud workspace for building and shipping web applications.</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="#features">Platform</a>
+                <a href="#workflow">Workflow</a>
+                <a href="#workloads">Workloads</a>
+                <a href="#faq">FAQ</a>
+            </div>
+
+            <div class="footer-meta">
+                <span class="status-pill"><i class="dot-live"></i> All systems operational</span>
+                <span class="footer-copy">© {% now "Y" %} Zorbl</span>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
