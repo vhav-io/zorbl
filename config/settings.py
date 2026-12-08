@@ -32,7 +32,8 @@ INSTALLED_APPS = [
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
-    'allauth.socialaccount.providers.google',   
+    'allauth.socialaccount.providers.google',
+    'allauth.socialaccount.providers.github',   
     'core',
     'accounts',
 ]
@@ -82,11 +83,13 @@ SOCIALACCOUNT_PROVIDERS = {
             'secret': env('OAUTH_GOOGLE_SECRET'),
         },
     },
-    #'github':{
-    #    'APP':{
-    #       'secret': env('OAUTH_GITHUB_SECRET'),
-    #    },
-    #},
+    'github': {
+        'SCOPE': ['read:user', 'user:email'],
+        'APP': {
+            'client_id': env('OAUTH_GITHUB_CLIENT_ID'),
+            'secret': env('OAUTH_GITHUB_SECRET'),
+        },
+    },
 }
 
 
