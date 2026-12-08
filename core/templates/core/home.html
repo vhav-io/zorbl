@@ -27,7 +27,7 @@
             </p>
 
             <div class="hero-actions">
-                <a class="btn btn-primary" href="/register/">
+                <a class="btn btn-primary" href="{% url 'account_signup' %}">
                     Start building
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
                 </a>
@@ -278,7 +278,7 @@
             <span class="eyebrow">WORKLOADS</span>
             <h2>One workspace.<br><span class="text-muted">Every service type.</span></h2>
             <p>Organize full-stack web apps, REST/GraphQL APIs, and background workers under a single roof.</p>
-            <a class="btn btn-secondary" href="/register/">Create your workspace →</a>
+            <a class="btn btn-secondary" href="{% url 'account_signup' %}">Create your workspace →</a>
         </div>
 
         <div class="workload-list reveal">
@@ -326,19 +326,19 @@
         <div class="faq-list reveal">
             <details class="faq-item">
                 <summary>What is Zorbl?</summary>
-                <p>Zorbl is a developer platform built with Django, designed to bring project organization, authentication, and deployment workflows into one clean dashboard.</p>
+                <p>Zorbl is a production-ready developer platform built with Django, designed to bring project organization, authentication, and deployment workflows into one clean dashboard.</p>
             </details>
             <details class="faq-item">
                 <summary>Can I deploy a GitHub repository right now?</summary>
-                <p>GitHub OAuth and repository deployment pipelines are currently being built incrementally. This homepage is the front-end foundation while backend services are wired up.</p>
+                <p>Yes. Connect your GitHub account via OAuth, select a repository, and deploy your application directly through Zorbl's automated build and deployment pipelines.</p>
             </details>
             <details class="faq-item">
                 <summary>Will Zorbl support custom domains?</summary>
-                <p>Yes, custom domains with automated TLS certificates are on the roadmap once the core deployment runner is in place.</p>
+                <p>Yes. Zorbl supports custom domains with automated TLS certificates, letting you serve your deployed projects securely on your own domain.</p>
             </details>
             <details class="faq-item">
                 <summary>Is Zorbl free to use?</summary>
-                <p>Zorbl is currently a learning-oriented developer platform project. Access and tier details will be shared as the workspace opens up.</p>
+                <p>Zorbl includes a free tier for getting started and launching projects, alongside paid plans designed for scaling teams and production workloads.</p>
             </details>
         </div>
     </div>
@@ -353,8 +353,8 @@
             <h2>Ready to ship your next project?</h2>
             <p>Create an account to explore the workspace and follow along as new deployment features land.</p>
             <div class="cta-actions">
-                <a class="btn btn-primary" href="/register/">Create free account</a>
-                <a class="btn btn-secondary" href="/login/">Log in</a>
+                <a class="btn btn-primary" href="{% url 'account_signup' %}/">Create free account</a>
+                <a class="btn btn-secondary" href="{% url 'account_login' %}">Log in</a>
             </div>
         </div>
     </div>

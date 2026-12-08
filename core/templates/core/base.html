@@ -1,4 +1,5 @@
 {% load static %}
+{% load socialaccount %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -37,8 +38,8 @@
             </nav>
 
             <div class="nav-actions">
-                <a class="nav-login" href="/login/">Log in</a>
-                <a class="btn btn-primary btn-sm" href="/register/">Start deploying</a>
+                <a class="nav-login" href="{% url 'account_login' %}">Log in</a>
+                <a class="btn btn-primary btn-sm" href="{% url 'account_signup' %}">Start deploying</a>
                 <button class="icon-btn menu-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                         <path d="M4 7h16M4 17h16"/>

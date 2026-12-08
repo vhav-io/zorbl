@@ -1,0 +1,14 @@
+{% extends "auth/base.html" %}
+{% block title %}Check your inbox — Zorbl{% endblock %}
+
+{% block auth_content %}
+<div class="auth-header" style="text-align:center;">
+    <h1>Check your inbox</h1>
+    <p>We sent a verification link to your email address. Click the link to continue to your workspace.</p>
+</div>
+
+<div class="auth-form">
+    <a class="btn btn-primary btn-full" href="{% url 'account_login' %}">Return to log in</a>
+    <button class="btn btn-secondary btn-full" type="button">Resend email</button>
+</div>
+{% endblock %}

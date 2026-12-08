@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Zorbl — Account{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+
+    <link rel="stylesheet" href="{% static 'core/css/tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'auth/auth.css' %}">
+
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <script src="{% static 'core/js/main.js' %}" defer></script>
+    <script src="{% static 'auth/auth.js' %}" defer></script>
+</head>
+<body class="auth-body">
+    <div class="auth-grid-bg" aria-hidden="true"></div>
+
+    <header class="auth-topbar">
+        <a class="brand" href="/" aria-label="Back to Zorbl home">
+            <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect width="24" height="24" rx="6" fill="currentColor"/>
+                <path d="M7 8.5h10l-7.5 7h7.5" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>zorbl</span>
+        </a>
+
+        <div class="auth-topbar-actions">
+            <a class="auth-back-link" href="/">← Back to home</a>
+        </div>
+    </header>
+
+    <main class="auth-main">
+        <section class="auth-card">
+            {% if messages %}
+                <div class="auth-alerts" role="alert">
+                    {% for message in messages %}
+                        <div class="auth-alert auth-alert-{{ message.tags|default:'info' }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block auth_content %}{% endblock %}
+        </section>
+    </main>
+</body>
+</html>

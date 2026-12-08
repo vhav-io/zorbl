@@ -16,8 +16,15 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from django.views.generic import RedirectView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path(
+        'accounts/password/reset/key/done/',
+        RedirectView.as_view(pattern_name='account_login', permanent=False),
+        name='account_reset_password_from_key_done',
+    ),
     path('', include('core.urls')),
+    path('accounts/',include('allauth.urls')),
 ]

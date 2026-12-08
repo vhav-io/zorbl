@@ -1,0 +1,71 @@
+{% extends "auth/base.html" %}
+{% load socialaccount %}
+{% block title %}Create account — Zorbl{% endblock %}
+
+{% block auth_content %}
+<div class="auth-header">
+    <h1>Create your account</h1>
+    <p>Start building and deploying applications in minutes.</p>
+</div>
+
+
+<form class="auth-form" method="post" action="{% url 'account_signup' %}" id="register-form">
+    {% csrf_token %}
+    {% if form.errors %}
+    <div class="form-errors" style="color: #ef4444; margin-bottom: 1rem;">
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            {% if field.errors %}
+                <p>{{ field.label }}: {{ field.errors|striptags }}</p>
+            {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}  
+    <div class="field">
+        <label for="reg-name">Full name</label>
+        <input id="reg-name" name="full_name" type="text" autocomplete="name" placeholder="Ada Lovelace" required>
+    </div>
+
+    <div class="field">
+        <label for="reg-email">Email address</label>
+        <input id="reg-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required>
+    </div>
+
+    <div class="field">
+        <label for="reg-password">Password</label>
+        <div class="password-wrap">
+            <input id="reg-password" name="password1" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" required>
+            <button class="password-toggle" type="button" aria-label="Show password" data-toggle-password="reg-password">
+                Show
+            </button>
+        </div>
+        <div class="strength-meter" aria-live="polite">
+            <div class="strength-bars" id="strength-bars">
+                <i></i><i></i><i></i><i></i>
+            </div>
+            <span class="strength-label mono" id="strength-label"></span>
+        </div>
+    </div>
+
+    <div class="field">
+        <label for="reg-confirm">Confirm password</label>
+        <input id="reg-confirm" name="password2" type="password" autocomplete="new-password" placeholder="Re-enter password" required>
+        <span class="field-error" id="confirm-error"></span>
+    </div>
+
+    <label class="checkbox-field">
+        <input type="checkbox" name="terms" required>
+        <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span>
+    </label>
+
+    <button class="btn btn-primary btn-full" type="submit">Create account</button>
+</form>
+
+<p class="auth-switch">
+    Already have an account? <a href="{% url 'account_login' %}">Log in</a>
+</p>
+
+<div class="auth-divider"><span>or</span></div>
+{% include 'auth/oAuth.html' %}
+
+{% endblock %}
