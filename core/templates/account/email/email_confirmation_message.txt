@@ -1,0 +1,9 @@
+Hi {{ user.first_name|default:user.email }},
+
+Welcome to Zorbl! Click the link below to verify your email address and activate your account:
+
+{{ activate_url }}
+
+If you didn't create a Zorbl account, you can safely ignore this email.
+
+— The Zorbl Team

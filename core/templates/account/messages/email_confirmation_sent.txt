@@ -1,0 +1,1 @@
+Account created! We sent a verification link to {{ email }}.
