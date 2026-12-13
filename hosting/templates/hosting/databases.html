@@ -1,0 +1,64 @@
+{% extends "hosting/dashboard_base.html" %}
+
+{% block title %}Databases — Zorbl{% endblock %}
+{% block breadcrumbs %}<span>Workspace</span> / <strong>Databases</strong>{% endblock %}
+
+{% block app_content %}
+<div class="page-head">
+    <div>
+        <h1>Managed Databases</h1>
+        <p>Provision PostgreSQL and Redis instances connected to your services.</p>
+    </div>
+    <div class="page-actions">
+        <button class="btn btn-primary btn-sm" type="button" data-toast="Database provisioning started">+ New Database</button>
+    </div>
+</div>
+
+<div class="project-grid">
+    <article class="panel">
+        <div class="panel-head">
+            <div>
+                <h2 style="display:inline-block; margin-right:8px;">zorbl-prod-pg</h2>
+                <span class="type-badge">PostgreSQL 16</span>
+            </div>
+            <span class="status-tag"><i class="dot dot-ok"></i> Available</span>
+        </div>
+        <div class="panel-body form-stack">
+            <div class="form-grid-2" style="font-size:13px;">
+                <div><span class="text-muted">Region:</span> <strong class="mono">iad-1</strong></div>
+                <div><span class="text-muted">Storage:</span> <strong class="mono">1.4 / 10 GB</strong></div>
+            </div>
+            <div class="field-group">
+                <label>Internal Connection URL</label>
+                <div style="display:flex; gap:8px;">
+                    <input class="input mono" type="password" value="postgres://zorbl:secret@pg-iad1.internal:5432/prod" readonly>
+                    <button class="btn btn-secondary btn-sm" type="button" data-copy="postgres://zorbl:secret@pg-iad1.internal:5432/prod">Copy</button>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <article class="panel">
+        <div class="panel-head">
+            <div>
+                <h2 style="display:inline-block; margin-right:8px;">session-cache</h2>
+                <span class="type-badge">Redis 7</span>
+            </div>
+            <span class="status-tag"><i class="dot dot-ok"></i> Available</span>
+        </div>
+        <div class="panel-body form-stack">
+            <div class="form-grid-2" style="font-size:13px;">
+                <div><span class="text-muted">Region:</span> <strong class="mono">iad-1</strong></div>
+                <div><span class="text-muted">Memory:</span> <strong class="mono">48 / 256 MB</strong></div>
+            </div>
+            <div class="field-group">
+                <label>Internal Connection URL</label>
+                <div style="display:flex; gap:8px;">
+                    <input class="input mono" type="password" value="redis://default:secret@redis-iad1.internal:6379/0" readonly>
+                    <button class="btn btn-secondary btn-sm" type="button" data-copy="redis://default:secret@redis-iad1.internal:6379/0">Copy</button>
+                </div>
+            </div>
+        </div>
+    </article>
+</div>
+{% endblock %}

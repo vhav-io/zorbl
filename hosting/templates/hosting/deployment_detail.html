@@ -1,0 +1,88 @@
+{% extends "hosting/dashboard_base.html" %}
+
+{% block title %}{{ deployment.short_id }} — {{ project.slug }} · Zorbl{% endblock %}
+{% block breadcrumbs %}
+<a href="{% url 'hosting:dashboard' %}">Projects</a> /
+<a href="{% url 'hosting:project_detail' project.slug %}">{{ project.slug }}</a> /
+<strong>{{ deployment.short_id }}</strong>
+{% endblock %}
+
+{% block app_content %}
+{% if deployment.status == "queued" or deployment.status == "building" %}
+<meta http-equiv="refresh" content="3">
+{% endif %}
+
+<div class="page-head">
+    <div>
+        <div style="display:flex; align-items:center; gap:10px;">
+            <h1 class="mono">{{ deployment.short_id }}</h1>
+            <span class="status-tag">
+                {% if deployment.status == "live" %}
+                    <i class="dot dot-ok"></i> Live
+                {% elif deployment.status == "building" or deployment.status == "queued" %}
+                    <i class="dot dot-warn"></i> {{ deployment.get_status_display }}
+                {% else %}
+                    <i class="dot dot-err"></i> {{ deployment.get_status_display }}
+                {% endif %}
+            </span>
+        </div>
+        <p class="mono" style="font-size:12px;">
+            Commit {{ deployment.commit_sha|slice:":7" }} · "{{ deployment.commit_message|truncatechars:60 }}" · Branch {{ deployment.branch }}
+            {% if deployment.duration %} · {{ deployment.duration }}s{% endif %}
+        </p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-secondary btn-sm" href="{% url 'hosting:project_detail' project.slug %}">← Back to service</a>
+        <form method="post" action="{% url 'hosting:redeploy' project.slug deployment.id %}" style="display:inline;">
+            {% csrf_token %}
+            <button class="btn btn-primary btn-sm" type="submit">Redeploy</button>
+        </form>
+    </div>
+</div>
+
+<!-- Build Pipeline Timeline -->
+<div class="panel" style="margin-bottom:20px;">
+    <div class="panel-head"><h2>Build Pipeline</h2></div>
+    <div class="panel-body">
+        <div class="timeline">
+            {% for step in deployment.pipeline_steps %}
+            <div class="timeline-step {% if step.status == 'done' %}is-done{% elif step.status == 'failed' %}is-failed{% endif %}">
+                <span class="dot {% if step.status == 'done' %}dot-ok{% elif step.status == 'running' %}dot-warn{% elif step.status == 'failed' %}dot-err{% endif %}"></span>
+                <div>
+                    <strong>{{ step.name }}</strong>
+                    <small class="mono">{{ step.duration|default:"—" }}</small>
+                </div>
+            </div>
+            {% empty %}
+            <div class="timeline-step">
+                <span class="dot dot-warn"></span>
+                <div><strong>Waiting for build worker...</strong><small class="mono">Queued</small></div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Build Logs -->
+<div class="panel">
+    <div class="panel-head">
+        <h2>Build Output</h2>
+        <button class="btn btn-secondary btn-sm" type="button" data-copy-target="#log-box">Copy Logs</button>
+    </div>
+    <div class="log-box" id="log-box">
+        {% for line in deployment.parsed_logs %}
+            <div class="log-row">
+                <time>{{ line.time }}</time>
+                <span class="log-level-{{ line.level }}">{{ line.tag }}</span>
+                <span>{{ line.message }}</span>
+            </div>
+        {% empty %}
+            <div class="log-row">
+                <time>--:--:--</time>
+                <span class="log-level-info">[WAIT]</span>
+                <span>Build job queued. Logs will stream here once execution starts...</span>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

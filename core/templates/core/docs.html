@@ -1,0 +1,109 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Zorbl documentation — quickstart, Django deployment, environment variables, and custom domains.">
+    <title>Documentation — Zorbl</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'core/css/tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/components.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/pages.css' %}">
+    <script src="{% static 'core/js/main.js' %}" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="/" aria-label="Zorbl home">
+                <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect width="24" height="24" rx="6" fill="currentColor"/>
+                    <path d="M7 8.5h10l-7.5 7h7.5" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>zorbl</span>
+                <span class="mono" style="font-size: 12px; color: var(--text-muted); margin-left: 4px;">/ docs</span>
+            </a>
+
+            <div class="nav-actions">
+                <a class="nav-login" href="/">Home</a>
+                {% if request.user.is_authenticated %}
+                    <a class="btn btn-primary btn-sm" href="{% url 'hosting:dashboard' %}">Dashboard</a>
+                {% else %}
+                    <a class="btn btn-primary btn-sm" href="{% url 'account_login' %}">Log in</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container docs-layout">
+            <aside class="docs-sidebar">
+                <span class="docs-heading mono">GETTING STARTED</span>
+                <a href="#quickstart" class="is-active">Quickstart</a>
+                <a href="#django">Deploying Django</a>
+                <a href="#env">Environment Variables</a>
+                <a href="#domains">Custom Domains</a>
+            </aside>
+
+            <article class="docs-content">
+                <section id="quickstart">
+                    <span class="eyebrow">DOCUMENTATION</span>
+                    <h1>Zorbl Quickstart</h1>
+                    <p class="lead">Go from a Git repository to a live HTTPS deployment in under two minutes.</p>
+                </section>
+
+                <section id="django">
+                    <h2>Deploying a Django Application</h2>
+                    <p>Ensure your repository includes a <code>requirements.txt</code> and a WSGI entrypoint such as <code>gunicorn</code>.</p>
+                    <div class="code-block">
+                        <div class="code-head mono">
+                            <span>Build &amp; Start Commands</span>
+                            <button type="button" data-copy="pip install -r requirements.txt && python manage.py collectstatic --noinput">Copy</button>
+                        </div>
+                        <pre class="mono"><code># Build Command
+pip install -r requirements.txt &amp;&amp; python manage.py collectstatic --noinput
+
+# Start Command
+gunicorn config.wsgi:application --bind 0.0.0.0:$PORT</code></pre>
+                    </div>
+                </section>
+
+                <section id="env">
+                    <h2>Environment Variables</h2>
+                    <p>Store secrets like <code>SECRET_KEY</code> and <code>DATABASE_URL</code> inside your service's <strong>Environment</strong> tab. Changes automatically trigger a clean restart.</p>
+                </section>
+
+                <section id="domains">
+                    <h2>Custom Domains &amp; TLS</h2>
+                    <p>Point a <code>CNAME</code> record from your DNS provider to your <code>.zorbl.app</code> domain. Zorbl issues and renews TLS certificates automatically.</p>
+                </section>
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <a class="brand" href="/">
+                    <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <rect width="24" height="24" rx="6" fill="currentColor"/>
+                        <path d="M7 8.5h10l-7.5 7h7.5" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>zorbl</span>
+                </a>
+                <p>Unified cloud workspace for building and shipping web applications.</p>
+            </div>
+
+            <div class="footer-meta">
+                <span class="status-pill"><i class="dot-live"></i> All systems operational</span>
+                <span class="footer-copy">© {% now "Y" %} Zorbl</span>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

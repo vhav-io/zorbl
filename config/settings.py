@@ -29,13 +29,16 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django.contrib.sites',
+    #third party apps
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
     'allauth.socialaccount.providers.google',
     'allauth.socialaccount.providers.github',   
+    #local apps
     'core',
     'accounts',
+    'hosting',
 ]
 
 SITE_ID = 1
@@ -69,8 +72,8 @@ ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = False
 ACCOUNT_LOGIN_ON_PASSWORD_RESET = False
 ACCOUNT_PASSWORD_RESET_DONE_URL = "/accounts/login/"
 
-# Change "/" to your dashboard URL name/path if you prefer
-LOGIN_REDIRECT_URL = "/"
+#login/logout redirect
+LOGIN_REDIRECT_URL = "/dashboard/"
 LOGOUT_REDIRECT_URL = "/"
 
 SOCIALACCOUNT_PROVIDERS = {

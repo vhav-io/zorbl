@@ -1,0 +1,78 @@
+{% extends "hosting/dashboard_base.html" %}
+
+{% block title %}Projects — Zorbl{% endblock %}
+{% block breadcrumbs %}<span>Workspace</span> / <strong>Projects</strong>{% endblock %}
+
+{% block app_content %}
+<div class="page-head">
+    <div>
+        <h1>Projects</h1>
+        <p>Manage your web services, APIs, and background workers.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-primary btn-sm" href="{% url 'hosting:new_project' %}">+ New Project</a>
+    </div>
+</div>
+
+<div class="stats-row">
+    <div class="stat-card"><span>Active Services</span><strong>{{ total_projects|default:0 }}</strong></div>
+    <div class="stat-card"><span>Healthy</span><strong class="text-ok">{{ healthy_count|default:0 }} / {{ total_projects|default:0 }}</strong></div>
+    <div class="stat-card"><span>Deploys (7d)</span><strong>{{ deploys_7d|default:0 }}</strong></div>
+    <div class="stat-card"><span>Avg Latency</span><strong class="mono">{{ avg_latency|default:"—" }}</strong></div>
+</div>
+
+{% if projects %}
+<div class="toolbar">
+    <input class="search-input" id="project-search" type="search" placeholder="Search projects..." aria-label="Search projects">
+    <div class="filter-pills">
+        <button class="filter-pill is-active" type="button" data-filter="all">All</button>
+        <button class="filter-pill" type="button" data-filter="web">Web Services</button>
+        <button class="filter-pill" type="button" data-filter="api">APIs</button>
+        <button class="filter-pill" type="button" data-filter="worker">Workers</button>
+    </div>
+</div>
+
+<div class="project-grid">
+    {% for project in projects %}
+    <article class="project-card" data-name="{{ project.name|lower }}" data-type="{{ project.service_type }}">
+        <div class="project-card-top">
+            <div>
+                <h3><a href="{% url 'hosting:project_detail' project.slug %}">{{ project.name }}</a></h3>
+                {% if project.service_type != "worker" %}
+                    <a class="project-url mono" href="{{ project.live_url }}" target="_blank" rel="noopener">{{ project.display_domain }} ↗</a>
+                {% else %}
+                    <span class="project-url mono">Internal worker service</span>
+                {% endif %}
+            </div>
+            <span class="status-tag">
+                {% if project.status == "live" %}
+                    <i class="dot dot-ok"></i> Live
+                {% elif project.status == "building" or project.status == "queued" %}
+                    <i class="dot dot-warn"></i> {{ project.get_status_display }}
+                {% else %}
+                    <i class="dot dot-err"></i> {{ project.get_status_display }}
+                {% endif %}
+            </span>
+        </div>
+        <div><span class="type-badge">{{ project.get_service_type_display }} · {{ project.runtime|default:"Auto" }}</span></div>
+        <div class="project-meta mono">
+            <span>{{ project.branch }} · {{ project.latest_commit_short|default:"—" }}</span>
+            <span>Updated {{ project.updated_at|timesince }} ago</span>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+
+<div class="empty-state" id="projects-empty" style="display: none; margin-top: 16px;">
+    <h3>No matching projects</h3>
+    <p>Try clearing your search filter or create a new service.</p>
+    <a class="btn btn-primary btn-sm" href="{% url 'hosting:new_project' %}">Create project</a>
+</div>
+{% else %}
+<div class="empty-state" style="margin-top: 24px;">
+    <h3>No projects yet</h3>
+    <p>Connect a GitHub repository to deploy your first web service, API, or worker.</p>
+    <a class="btn btn-primary btn-sm" href="{% url 'hosting:new_project' %}">+ New Project</a>
+</div>
+{% endif %}
+{% endblock %}

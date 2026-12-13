@@ -1,0 +1,167 @@
+{% extends "hosting/dashboard_base.html" %}
+
+{% block title %}Account Settings — Zorbl{% endblock %}
+{% block breadcrumbs %}<span>Account</span> / <strong>Settings</strong>{% endblock %}
+
+{% block app_content %}
+<div class="page-head">
+    <div>
+        <h1>Account Settings</h1>
+        <p>Manage your profile details, connected OAuth providers, and security.</p>
+    </div>
+</div>
+
+{% if new_token %}
+<div class="panel" style="margin-bottom: 16px; border-color: var(--ok);">
+    <div class="panel-head">
+        <h2>New API Token Created</h2>
+        <button class="btn btn-secondary btn-sm" type="button" data-copy="{{ new_token }}">Copy Token</button>
+    </div>
+    <div class="panel-body">
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">
+            Copy this token now—for security, it will not be shown again.
+        </p>
+        <code class="mono" style="display: block; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; word-break: break-all;">{{ new_token }}</code>
+    </div>
+</div>
+{% endif %}
+
+<div class="form-stack">
+    <!-- Profile -->
+    <div class="panel">
+        <div class="panel-head"><h2>Profile</h2></div>
+        <div class="panel-body">
+            <form class="form-stack" method="post" action="{% url 'hosting:settings' %}">
+                {% csrf_token %}
+                <div class="form-grid-2">
+                    <div class="field-group">
+                        <label for="set-name">Display name</label>
+                        <input class="input" id="set-name" name="display_name" value="{{ request.user.get_full_name|default:request.user.first_name }}">
+                    </div>
+                    <div class="field-group">
+                        <label for="set-email">Email address</label>
+                        <input class="input" id="set-email" type="email" value="{{ request.user.email }}" readonly style="opacity: 0.75; cursor: not-allowed;">
+                    </div>
+                </div>
+                <div><button class="btn btn-primary btn-sm" type="submit">Save Profile</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Connected Accounts -->
+    <div class="panel">
+        <div class="panel-head"><h2>Connected Accounts</h2></div>
+        <div class="panel-body form-stack">
+            <div class="repo-row">
+                <div>
+                    <strong>GitHub</strong>
+                    {% if github_account %}
+                        <span class="mono">Connected{% if github_account.extra_data.login %} (@{{ github_account.extra_data.login }}){% endif %}</span>
+                    {% else %}
+                        <span class="mono">Not connected</span>
+                    {% endif %}
+                </div>
+                {% if github_account %}
+                    <a class="btn btn-secondary btn-sm" href="{% url 'socialaccount_connections' %}">Manage</a>
+                {% else %}
+                    <a class="btn btn-primary btn-sm" href="/accounts/github/login/?process=connect">Connect</a>
+                {% endif %}
+            </div>
+
+            <div class="repo-row">
+                <div>
+                    <strong>Google</strong>
+                    {% if google_account %}
+                        <span class="mono">Connected{% if google_account.extra_data.email %} ({{ google_account.extra_data.email }}){% endif %}</span>
+                    {% else %}
+                        <span class="mono">Not connected</span>
+                    {% endif %}
+                </div>
+                {% if google_account %}
+                    <a class="btn btn-secondary btn-sm" href="{% url 'socialaccount_connections' %}">Manage</a>
+                {% else %}
+                    <a class="btn btn-secondary btn-sm" href="/accounts/google/login/?process=connect">Connect</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Security -->
+    <div class="panel">
+        <div class="panel-head"><h2>Password &amp; Security</h2></div>
+        <div class="panel-body">
+            {% if request.user.has_usable_password %}
+            <form class="form-stack" method="post" action="{% url 'account_change_password' %}">
+                {% csrf_token %}
+                <div class="form-grid-2">
+                    <div class="field-group">
+                        <label for="cur-pw">Current password</label>
+                        <input class="input" id="cur-pw" name="oldpassword" type="password" required>
+                    </div>
+                    <div class="field-group">
+                        <label for="new-pw">New password</label>
+                        <input class="input" id="new-pw" name="password1" type="password" minlength="8" required>
+                    </div>
+                    <div class="field-group">
+                        <label for="new-pw2">Confirm new password</label>
+                        <input class="input" id="new-pw2" name="password2" type="password" minlength="8" required>
+                    </div>
+                </div>
+                <div><button class="btn btn-primary btn-sm" type="submit">Update Password</button></div>
+            </form>
+            {% else %}
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                <p style="font-size:13px; color:var(--text-muted);">You signed in with an OAuth provider and haven't set a local password yet.</p>
+                <a class="btn btn-secondary btn-sm" href="{% url 'account_set_password' %}">Set Password</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- API Tokens -->
+    <div class="panel">
+        <div class="panel-head">
+            <h2>API Tokens &amp; CLI Keys</h2>
+            <form method="post" action="{% url 'hosting:create_token' %}" style="display:inline;">
+                {% csrf_token %}
+                <button class="btn btn-primary btn-sm" type="submit">+ Generate Token</button>
+            </form>
+        </div>
+        <div class="panel-body">
+            <div class="repo-list" id="token-list">
+                {% for token in api_tokens %}
+                <div class="repo-row">
+                    <div>
+                        <strong>{{ token.name|default:"CLI Key" }}</strong>
+                        <span class="mono">{{ token.prefix }}••••••••{{ token.last4 }}</span>
+                    </div>
+                    <form method="post" action="{% url 'hosting:revoke_token' token.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button class="btn btn-secondary btn-sm" type="submit">Revoke</button>
+                    </form>
+                </div>
+                {% empty %}
+                <p style="font-size: 13px; color: var(--text-muted);">No API tokens generated yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Danger Zone -->
+    <div class="panel panel-danger">
+        <div class="panel-head"><h2>Delete Account</h2></div>
+        <div class="panel-body" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <p style="font-size:13px; color:var(--text-muted);">Permanently delete your Zorbl account and all associated projects.</p>
+            <form id="delete-account-form" method="post" action="{% url 'hosting:delete_account' %}">
+                {% csrf_token %}
+                <button class="btn btn-danger btn-sm" type="button"
+                    data-confirm-form="delete-account-form"
+                    data-confirm-title="Delete your account?"
+                    data-confirm-desc="All services, domains, and account data will be permanently erased.">
+                    Delete Account
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

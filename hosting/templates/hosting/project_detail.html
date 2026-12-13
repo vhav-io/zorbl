@@ -1,0 +1,259 @@
+{% extends "hosting/dashboard_base.html" %}
+
+{% block title %}{{ project.slug }} — Zorbl{% endblock %}
+{% block breadcrumbs %}
+<a href="{% url 'hosting:dashboard' %}">Projects</a> / <strong>{{ project.slug }}</strong>
+{% endblock %}
+
+{% block app_content %}
+<div class="page-head">
+    <div>
+        <div style="display:flex; align-items:center; gap:10px;">
+            <h1>{{ project.slug }}</h1>
+            <span class="status-tag">
+                {% if project.status == "live" %}
+                    <i class="dot dot-ok"></i> Live
+                {% elif project.status == "building" or project.status == "queued" %}
+                    <i class="dot dot-warn"></i> {{ project.get_status_display }}
+                {% else %}
+                    <i class="dot dot-err"></i> {{ project.get_status_display }}
+                {% endif %}
+            </span>
+        </div>
+        <p class="mono" style="font-size:12px;">
+            {{ project.live_url }} · {{ project.repo_full_name }} ({{ project.branch }})
+        </p>
+    </div>
+    <div class="page-actions">
+        <button class="btn btn-secondary btn-sm" type="button" data-copy="{{ project.live_url }}">Copy URL</button>
+        <form method="post" action="{% url 'hosting:manual_deploy' project.slug %}" style="display:inline;">
+            {% csrf_token %}
+            <button class="btn btn-primary btn-sm" type="submit">Manual Deploy</button>
+        </form>
+    </div>
+</div>
+
+<div class="tabs-bar" role="tablist">
+    <button class="tab-btn is-active" type="button" data-tab="deploys">Deployments</button>
+    <button class="tab-btn" type="button" data-tab="logs">Logs</button>
+    <button class="tab-btn" type="button" data-tab="shell">Shell</button>
+    <button class="tab-btn" type="button" data-tab="metrics">Metrics</button>
+    <button class="tab-btn" type="button" data-tab="env">Environment</button>
+    <button class="tab-btn" type="button" data-tab="settings">Settings</button>
+</div>
+
+<!-- Tab 1: Deployments -->
+<section class="tab-section is-active" data-section="deploys">
+    <div class="panel">
+        <div class="panel-head">
+            <h2>Deployment History</h2>
+            <span class="mono" style="font-size:12px; color:var(--text-subtle);">Branch: {{ project.branch }}</span>
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr><th>STATUS</th><th>COMMIT</th><th>DURATION</th><th>DEPLOYED</th><th>ACTION</th></tr>
+            </thead>
+            <tbody>
+                {% for dep in deployments %}
+                <tr>
+                    <td>
+                        <span class="status-tag">
+                            {% if dep.status == "live" or dep.status == "ready" %}
+                                <i class="dot dot-ok"></i> {{ dep.get_status_display }}
+                            {% elif dep.status == "building" or dep.status == "queued" %}
+                                <i class="dot dot-warn"></i> {{ dep.get_status_display }}
+                            {% else %}
+                                <i class="dot dot-err"></i> {{ dep.get_status_display }}
+                            {% endif %}
+                        </span>
+                    </td>
+                    <td class="mono">{{ dep.commit_sha|slice:":7" }} · {{ dep.commit_message|truncatechars:45 }}</td>
+                    <td class="mono">{% if dep.duration %}{{ dep.duration }}s{% else %}—{% endif %}</td>
+                    <td>{{ dep.created_at|timesince }} ago</td>
+                    <td>
+                        <a class="btn btn-secondary btn-sm" href="{% url 'hosting:deployment_detail' project.slug dep.id %}">Inspect</a>
+                        {% if dep.status == "ready" %}
+                        <form method="post" action="{% url 'hosting:rollback_deploy' project.slug dep.id %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button class="btn btn-secondary btn-sm" type="submit">Rollback</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align:center; color:var(--text-muted); padding:24px;">
+                        No deployments yet. Click <strong>Manual Deploy</strong> above or push a commit to <code>{{ project.branch }}</code>.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Tab 2: Live Logs -->
+<section class="tab-section" data-section="logs">
+    <div class="panel">
+        <div class="panel-head">
+            <h2>Runtime &amp; Build Logs</h2>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <select class="select" id="log-level-filter" style="width:120px; height:34px;">
+                    <option value="all">All levels</option>
+                    <option value="info">INFO / HTTP</option>
+                    <option value="ok">OK</option>
+                    <option value="warn">WARN</option>
+                </select>
+                <input class="search-input" id="log-search" type="search" placeholder="Filter logs..." style="width:200px; height:34px;">
+            </div>
+        </div>
+        <div class="log-box" id="log-stream-box">
+            {% for line in runtime_logs %}
+                <div class="log-row" data-level="{{ line.level }}">
+                    <time>{{ line.time }}</time>
+                    <span class="log-level-{{ line.level }}">{{ line.tag }}</span>
+                    <span>{{ line.message }}</span>
+                </div>
+            {% empty %}
+                <div class="log-row" data-level="info">
+                    <time>--:--:--</time>
+                    <span class="log-level-info">[INFO]</span>
+                    <span>Waiting for runtime logs from {{ project.slug }}...</span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Tab 3: Interactive Web Shell -->
+<section class="tab-section" data-section="shell">
+    <div class="panel">
+        <div class="panel-head">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <h2>Interactive Shell</h2>
+                <span class="type-badge">container · {{ project.slug }}</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="shell-clear-btn" type="button">Clear</button>
+        </div>
+        <div class="web-shell" id="web-shell" data-project="{{ project.slug }}" data-csrf="{{ csrf_token }}">
+            <div class="shell-output mono" id="shell-output">
+                <div class="shell-muted">Connected to {{ project.slug }} ({{ project.runtime|default:"container" }})</div>
+                <div class="shell-muted">Type <strong style="color:var(--text)">help</strong> to see available commands.</div>
+            </div>
+            <form class="shell-input-row mono" id="shell-form">
+                <span class="shell-prompt">zorbl@{{ project.slug }}:~$</span>
+                <input class="shell-input" id="shell-input" type="text" autocomplete="off" spellcheck="false" placeholder="Enter command...">
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Tab 4: Real Interactive Metrics Graphs (Chart.js) -->
+<section class="tab-section" data-section="metrics">
+    {{ metrics_data|json_script:"metrics-data" }}
+    <div class="stats-row">
+        <div class="stat-card"><span>P95 Latency</span><strong class="mono">{{ metrics.p95_latency|default:"—" }}</strong></div>
+        <div class="stat-card"><span>Requests / min</span><strong class="mono">{{ metrics.rpm|default:"0" }}</strong></div>
+        <div class="stat-card"><span>CPU Usage</span><strong class="mono">{{ metrics.cpu|default:"0%" }}</strong></div>
+        <div class="stat-card"><span>Memory</span><strong class="mono">{{ metrics.memory|default:"— / 512 MB" }}</strong></div>
+    </div>
+
+    <div class="form-grid-2">
+        <div class="panel">
+            <div class="panel-head">
+                <h2>Response Latency (ms)</h2>
+                <span class="mono" style="font-size:11px; color:var(--text-subtle);">Last 12h</span>
+            </div>
+            <div class="panel-body chart-wrap">
+                <canvas id="latency-chart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">
+                <h2>CPU &amp; Memory Utilization (%)</h2>
+                <span class="mono" style="font-size:11px; color:var(--text-subtle);">Last 12h</span>
+            </div>
+            <div class="panel-body chart-wrap">
+                <canvas id="resource-chart"></canvas>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Tab 5: Environment -->
+<section class="tab-section" data-section="env">
+    <div class="panel">
+        <div class="panel-head">
+            <h2>Environment Variables</h2>
+            <button class="btn btn-secondary btn-sm" id="add-env-btn" type="button">+ Add Variable</button>
+        </div>
+        <div class="panel-body">
+            <form method="post" action="{% url 'hosting:update_env' project.slug %}">
+                {% csrf_token %}
+                <div id="env-rows">
+                    {% for env in env_vars %}
+                    <div class="env-editor-row">
+                        <input class="input mono" name="env_key[]" value="{{ env.key }}" placeholder="KEY">
+                        <input class="input mono" name="env_val[]" type="password" value="{{ env.value }}" placeholder="VALUE">
+                        <button class="btn btn-secondary btn-sm remove-env" type="button">Remove</button>
+                    </div>
+                    {% empty %}
+                    <div class="env-editor-row">
+                        <input class="input mono" name="env_key[]" placeholder="DJANGO_DEBUG">
+                        <input class="input mono" name="env_val[]" placeholder="False">
+                        <button class="btn btn-secondary btn-sm remove-env" type="button">Remove</button>
+                    </div>
+                    {% endfor %}
+                </div>
+                <button class="btn btn-primary btn-sm" type="submit" style="margin-top:8px;">Save Changes</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Tab 6: Settings -->
+<section class="tab-section" data-section="settings">
+    <div class="form-stack">
+        <div class="panel">
+            <div class="panel-head"><h2>Custom Domain</h2></div>
+            <div class="panel-body">
+                <form method="post" action="{% url 'hosting:update_domain' project.slug %}">
+                    {% csrf_token %}
+                    <div class="form-grid-2">
+                        <div class="field-group">
+                            <label for="custom-domain">Domain name</label>
+                            <input class="input mono" id="custom-domain" name="custom_domain" value="{{ project.custom_domain|default:'' }}" placeholder="api.yourdomain.com">
+                        </div>
+                    </div>
+                    {% if project.custom_domain %}
+                    <p class="mono" style="font-size:12px; color:var(--text-muted); margin-top:10px;">
+                        Point a <strong>CNAME</strong> record for <code>{{ project.custom_domain }}</code> to <code>cname.zorbl.app</code>.
+                    </p>
+                    {% endif %}
+                    <button class="btn btn-primary btn-sm" type="submit" style="margin-top:14px;">Save Domain</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel panel-danger">
+            <div class="panel-head"><h2>Danger Zone</h2></div>
+            <div class="panel-body" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                <div>
+                    <strong style="font-size:14px;">Delete this service</strong>
+                    <p style="font-size:13px; color:var(--text-muted);">Permanently removes deployments, logs, and environment variables.</p>
+                </div>
+                <form id="delete-project-form" method="post" action="{% url 'hosting:delete_project' project.slug %}">
+                    {% csrf_token %}
+                    <button class="btn btn-danger btn-sm" type="button"
+                        data-confirm-form="delete-project-form"
+                        data-confirm-title="Delete {{ project.slug }}?"
+                        data-confirm-desc="This will permanently shut down the service and delete all deployment history.">
+                        Delete Service
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

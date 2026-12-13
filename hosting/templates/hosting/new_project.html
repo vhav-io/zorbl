@@ -1,0 +1,122 @@
+{% extends "hosting/dashboard_base.html" %}
+
+{% block title %}New Service — Zorbl{% endblock %}
+{% block breadcrumbs %}
+<a href="{% url 'hosting:dashboard' %}">Projects</a> / <strong>New Service</strong>
+{% endblock %}
+
+{% block app_content %}
+<div class="page-head">
+    <div>
+        <h1>Create a new service</h1>
+        <p>Connect a Git repository and configure how Zorbl should build and run it.</p>
+    </div>
+</div>
+
+{% if error %}
+<div class="panel panel-danger" style="margin-bottom: 16px;">
+    <div class="panel-body" style="color: var(--text); font-size: 13px;">
+        {{ error }}
+    </div>
+</div>
+{% endif %}
+
+<form class="form-stack" method="post" action="{% url 'hosting:new_project' %}">
+    {% csrf_token %}
+    <input type="hidden" id="repo-full-name" name="repo_full_name" value="{{ form_data.repo_full_name|default:'' }}">
+
+    <!-- Step 1: Repository -->
+    <div class="panel">
+        <div class="panel-head">
+            <h2>1. Connect Repository</h2>
+            {% if not github_connected %}
+                <a class="btn btn-secondary btn-sm" href="/accounts/github/login/?process=connect">Connect GitHub</a>
+            {% endif %}
+        </div>
+        <div class="panel-body form-stack">
+            {% if github_repos %}
+            <div class="repo-list">
+                {% for repo in github_repos %}
+                <div class="repo-row">
+                    <div>
+                        <strong>{{ repo.full_name }}</strong>
+                        <span class="mono">{{ repo.language|default:"Repo" }} · Updated {{ repo.updated_ago }}</span>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" type="button" data-select-repo="{{ repo.full_name }}" data-default-branch="{{ repo.default_branch|default:'main' }}">Select</button>
+                </div>
+                {% endfor %}
+            </div>
+            {% elif github_connected %}
+            <p style="font-size: 13px; color: var(--text-muted);">No repositories found on your linked GitHub account. Paste a repository URL below.</p>
+            {% endif %}
+
+            <div class="field-group">
+                <label for="repo-url">Or paste a Git repository URL</label>
+                <input class="input mono" id="repo-url" name="repo_url" value="{{ form_data.repo_url|default:'' }}" placeholder="https://github.com/username/repository" required>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 2: Service Type -->
+    <div class="panel">
+        <div class="panel-head"><h2>2. Service Type</h2></div>
+        <div class="panel-body">
+            <div class="choice-grid">
+                <label class="choice-card">
+                    <input type="radio" name="service_type" value="web" {% if form_data.service_type|default:'web' == 'web' %}checked{% endif %}>
+                    <strong>Web Service</strong>
+                    <span>Public HTTPS web apps and frontends.</span>
+                </label>
+                <label class="choice-card">
+                    <input type="radio" name="service_type" value="api" {% if form_data.service_type == 'api' %}checked{% endif %}>
+                    <strong>API / Backend</strong>
+                    <span>REST, GraphQL, or Django/FastAPI services.</span>
+                </label>
+                <label class="choice-card">
+                    <input type="radio" name="service_type" value="worker" {% if form_data.service_type == 'worker' %}checked{% endif %}>
+                    <strong>Background Worker</strong>
+                    <span>Queues, cron jobs, and async tasks.</span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 3: Build & Runtime -->
+    <div class="panel">
+        <div class="panel-head"><h2>3. Configuration</h2></div>
+        <div class="panel-body form-stack">
+            <div class="form-grid-2">
+                <div class="field-group">
+                    <label for="project-name">Service name</label>
+                    <input class="input" id="project-name" name="name" value="{{ form_data.name|default:'' }}" placeholder="my-awesome-app" required>
+                </div>
+                <div class="field-group">
+                    <label for="branch">Branch</label>
+                    <input class="input mono" id="branch" name="branch" value="{{ form_data.branch|default:'main' }}" required>
+                </div>
+                <div class="field-group">
+                    <label for="build-cmd">Build command</label>
+                    <input class="input mono" id="build-cmd" name="build_command" value="{{ form_data.build_command|default:'' }}" placeholder="pip install -r requirements.txt">
+                </div>
+                <div class="field-group">
+                    <label for="start-cmd">Start command</label>
+                    <input class="input mono" id="start-cmd" name="start_command" value="{{ form_data.start_command|default:'' }}" placeholder="gunicorn config.wsgi:application">
+                </div>
+                <div class="field-group">
+                    <label for="region">Region</label>
+                    <select class="select" id="region" name="region">
+                        <option value="iad-1" {% if form_data.region == 'iad-1' %}selected{% endif %}>US East (Virginia · iad-1)</option>
+                        <option value="fra-1" {% if form_data.region == 'fra-1' %}selected{% endif %}>Europe (Frankfurt · fra-1)</option>
+                        <option value="sin-1" {% if form_data.region == 'sin-1' %}selected{% endif %}>Asia (Singapore · sin-1)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:12px;">
+        <a class="btn btn-secondary" href="{% url 'hosting:dashboard' %}">Cancel</a>
+        <button class="btn btn-primary" type="submit">Create &amp; Deploy Service</button>
+    </div>
+</form>
+{% endblock %}

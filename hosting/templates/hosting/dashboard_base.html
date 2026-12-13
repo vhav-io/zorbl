@@ -1,0 +1,146 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard — Zorbl{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'core/css/tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'hosting/css/dashboard.css' %}">
+
+    <script src="{% static 'core/js/main.js' %}" defer></script>
+    <script src="{% static 'hosting/js/dashboard.js' %}" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js" defer></script>
+</head>
+<body class="app-body">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-head">
+            <a class="brand" href="{% url 'hosting:dashboard' %}">
+                <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect width="24" height="24" rx="6" fill="currentColor"/>
+                    <path d="M7 8.5h10l-7.5 7h7.5" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>zorbl</span>
+            </a>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Workspace navigation">
+            <span class="sidebar-label">WORKSPACE</span>
+            <a class="nav-item {% if active_nav == 'projects' %}is-active{% endif %}" href="{% url 'hosting:dashboard' %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                <span>Projects</span>
+            </a>
+            <a class="nav-item {% if active_nav == 'new' %}is-active{% endif %}" href="{% url 'hosting:new_project' %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                <span>New Service</span>
+            </a>
+            <a class="nav-item {% if active_nav == 'databases' %}is-active{% endif %}" href="{% url 'hosting:databases' %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+                <span>Databases</span>
+            </a>
+            <a class="nav-item {% if active_nav == 'activity' %}is-active{% endif %}" href="{% url 'hosting:activity' %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                <span>Activity</span>
+            </a>
+            <a class="nav-item" href="{% url 'core:docs' %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                <span>Docs</span>
+            </a>
+
+            <span class="sidebar-label">ACCOUNT</span>
+            <a class="nav-item {% if active_nav == 'settings' %}is-active{% endif %}" href="{% url 'hosting:settings' %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>Settings</span>
+            </a>
+            <form id="logout-form" method="post" action="{% url 'account_logout' %}" style="display: none;">
+                {% csrf_token %}
+            </form>
+
+            <button class="nav-item" type="button"
+                style="width: 100%; background: none; border: 0; text-align: left; cursor: pointer;"
+                data-confirm-form="logout-form"
+                data-confirm-title="Sign out of Zorbl?"
+                data-confirm-desc="You will need to sign in again to access your workspace.">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                <span>Sign out</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-foot">
+            <a class="user-chip" href="{% url 'hosting:settings' %}">
+                <span class="avatar">{{ request.user.email|slice:":2"|upper }}</span>
+                <div class="user-meta">
+                    <strong>{{ request.user.get_full_name|default:request.user.email }}</strong>
+                    <span>{{ request.user.email }}</span>
+                </div>
+            </a>
+        </div>
+    </aside>
+
+    <div class="app-main">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="icon-btn sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Toggle sidebar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 17h16"/></svg>
+                </button>
+                <div class="breadcrumbs">
+                    {% block breadcrumbs %}<strong>Projects</strong>{% endblock %}
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <button class="cmd-trigger" id="cmd-trigger" type="button" aria-label="Open command palette">
+                    <span>Search or jump...</span>
+                    <kbd class="mono">Ctrl K</kbd>
+                </button>
+                <a class="btn btn-primary btn-sm" href="{% url 'hosting:new_project' %}">+ New</a>
+            </div>
+        </header>
+
+        <main class="app-content">
+            {% block app_content %}{% endblock %}
+        </main>
+    </div>
+
+    <div class="toast-stack" id="toast-stack" aria-live="polite">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="toast toast-{{ message.tags }}" role="status">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true">
+        <div class="modal-box">
+            <h3 id="modal-title">Confirm action</h3>
+            <p id="modal-desc">Are you sure you want to continue?</p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary btn-sm" id="modal-cancel" type="button">Cancel</button>
+                <button class="btn btn-danger btn-sm" id="modal-confirm" type="button">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="cmd-palette" role="dialog" aria-modal="true" aria-label="Command palette">
+        <div class="cmd-box">
+            <input class="cmd-input" id="cmd-input" type="text" placeholder="Type a command or jump to a page..." autocomplete="off">
+            <div class="cmd-list" id="cmd-list">
+                <a class="cmd-item" href="{% url 'hosting:dashboard' %}"><span>Go to Projects</span><kbd>G P</kbd></a>
+                <a class="cmd-item" href="{% url 'hosting:new_project' %}"><span>Create New Service</span><kbd>N</kbd></a>
+                <a class="cmd-item" href="{% url 'hosting:databases' %}"><span>Managed Databases</span><kbd>DB</kbd></a>
+                <a class="cmd-item" href="{% url 'hosting:activity' %}"><span>Activity &amp; Audit Log</span><kbd>Log</kbd></a>
+                <a class="cmd-item" href="{% url 'hosting:settings' %}"><span>Account Settings &amp; API Tokens</span><kbd>Set</kbd></a>
+                <a class="cmd-item" href="{% url 'core:docs' %}"><span>Documentation</span><kbd>Docs</kbd></a>
+                <a class="cmd-item" href="#status"><span>System Status</span><kbd>Live</kbd></a>
+                <button class="cmd-item" type="button" data-cmd="theme"><span>Toggle Dark / Light Theme</span><kbd>T</kbd></button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

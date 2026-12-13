@@ -27,4 +27,6 @@ urlpatterns = [
     ),
     path('', include('core.urls')),
     path('accounts/',include('allauth.urls')),
+    path('', include('hosting.urls')),
+    path('', include('accounts.urls')),
 ]

@@ -1,0 +1,55 @@
+{% extends "hosting/dashboard_base.html" %}
+
+{% block title %}Activity — Zorbl{% endblock %}
+{% block breadcrumbs %}<span>Workspace</span> / <strong>Activity</strong>{% endblock %}
+
+{% block app_content %}
+<div class="page-head">
+    <div>
+        <h1>Activity &amp; Audit Log</h1>
+        <p>Chronological record of deployments, config changes, and account events.</p>
+    </div>
+</div>
+
+{% if events %}
+<div class="panel">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>EVENT</th>
+                <th>RESOURCE</th>
+                <th>ACTOR</th>
+                <th>TIME</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for event in events %}
+            <tr>
+                <td>
+                    <span class="status-tag">
+                        <i class="dot dot-{{ event.level|default:'ok' }}"></i> {{ event.action }}
+                    </span>
+                </td>
+                <td class="mono">
+                    {% if event.target_url %}
+                        <a href="{{ event.target_url }}">{{ event.resource }}</a>
+                    {% else %}
+                        {{ event.resource }}
+                    {% endif %}
+                </td>
+                <td>{{ event.actor }}</td>
+                <td class="mono" title="{{ event.created_at|date:'Y-m-d H:i:s T' }}">
+                    {{ event.created_at|timesince }} ago
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state" style="margin-top: 24px;">
+    <h3>No activity recorded yet</h3>
+    <p>Deployments, environment updates, and domain changes will appear here automatically.</p>
+</div>
+{% endif %}
+{% endblock %}
