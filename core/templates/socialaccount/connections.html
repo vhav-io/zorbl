@@ -1,0 +1,92 @@
+{% extends "hosting/dashboard_base.html" %}
+{% load socialaccount %}
+
+{% block title %}Connected Accounts — Zorbl{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'hosting:settings' %}">Settings</a> / <strong>Connected Accounts</strong>{% endblock %}
+
+{% block app_content %}
+<div class="page-head">
+    <div>
+        <h1>Connected Accounts</h1>
+        <p>Link or disconnect third-party OAuth providers for your Zorbl account.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-secondary btn-sm" href="{% url 'hosting:settings' %}">← Back to Settings</a>
+    </div>
+</div>
+
+<div class="form-stack">
+    {% if form.errors %}
+    <div class="panel" style="border-color: var(--err, #ef4444);">
+        <div class="panel-body" style="font-size: 13px; color: var(--err, #ef4444);">
+            {% for error in form.non_field_errors %}
+                <div>{{ error }}</div>
+            {% endfor %}
+            {% for field in form %}
+                {% for error in field.errors %}
+                    <div>{{ error }}</div>
+                {% endfor %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Currently Linked Accounts -->
+    <div class="panel">
+        <div class="panel-head"><h2>Linked Providers</h2></div>
+        <div class="panel-body">
+            {% if form.accounts %}
+            <form method="post" action="{% url 'socialaccount_connections' %}" class="form-stack">
+                {% csrf_token %}
+                <div class="repo-list">
+                    {% for base_account in form.accounts %}
+                        {% with account=base_account.get_provider_account %}
+                        <label class="repo-row" style="cursor: pointer;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <input type="radio" name="account" value="{{ base_account.id }}" {% if forloop.first %}checked{% endif %}>
+                                <div>
+                                    <strong>{{ account.get_brand.name }}</strong>
+                                    <span class="mono">{{ account }}</span>
+                                </div>
+                            </div>
+                            <span class="status-tag"><i class="dot dot-ok"></i> Connected</span>
+                        </label>
+                        {% endwith %}
+                    {% endfor %}
+                </div>
+                <div>
+                    <button class="btn btn-danger btn-sm" type="submit">Disconnect Selected Account</button>
+                </div>
+            </form>
+            {% else %}
+            <p style="font-size: 13px; color: var(--text-muted);">No third-party accounts are currently connected.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Connect Another Provider -->
+    {% get_social_accounts request.user as accounts %}
+    <div class="panel">
+        <div class="panel-head"><h2>Add a Provider</h2></div>
+        <div class="panel-body form-stack">
+            {% if not accounts.github %}
+            <div class="repo-row">
+                <div><strong>GitHub</strong><span class="mono">OAuth &amp; repository access</span></div>
+                <a class="btn btn-secondary btn-sm" href="{% provider_login_url 'github' process='connect' %}">Connect GitHub</a>
+            </div>
+            {% endif %}
+
+            {% if not accounts.google %}
+            <div class="repo-row">
+                <div><strong>Google</strong><span class="mono">Single sign-on</span></div>
+                <a class="btn btn-secondary btn-sm" href="{% provider_login_url 'google' process='connect' %}">Connect Google</a>
+            </div>
+            {% endif %}
+
+            {% if accounts.github and accounts.google %}
+            <p style="font-size: 13px; color: var(--text-muted);">All supported providers are already connected.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}  

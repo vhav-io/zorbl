@@ -91,29 +91,41 @@
         <div class="panel-head"><h2>Password &amp; Security</h2></div>
         <div class="panel-body">
             {% if request.user.has_usable_password %}
-            <form class="form-stack" method="post" action="{% url 'account_change_password' %}">
+            <form class="form-stack" method="post" action="{% url 'hosting:settings' %}">
                 {% csrf_token %}
+                <input type="hidden" name="action" value="password">
                 <div class="form-grid-2">
                     <div class="field-group">
                         <label for="cur-pw">Current password</label>
-                        <input class="input" id="cur-pw" name="oldpassword" type="password" required>
+                        <input class="input" id="cur-pw" name="old_password" type="password" required>
                     </div>
                     <div class="field-group">
                         <label for="new-pw">New password</label>
-                        <input class="input" id="new-pw" name="password1" type="password" minlength="8" required>
+                        <input class="input" id="new-pw" name="new_password1" type="password" minlength="8" required>
                     </div>
                     <div class="field-group">
                         <label for="new-pw2">Confirm new password</label>
-                        <input class="input" id="new-pw2" name="password2" type="password" minlength="8" required>
+                        <input class="input" id="new-pw2" name="new_password2" type="password" minlength="8" required>
                     </div>
                 </div>
                 <div><button class="btn btn-primary btn-sm" type="submit">Update Password</button></div>
             </form>
             {% else %}
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-                <p style="font-size:13px; color:var(--text-muted);">You signed in with an OAuth provider and haven't set a local password yet.</p>
-                <a class="btn btn-secondary btn-sm" href="{% url 'account_set_password' %}">Set Password</a>
-            </div>
+            <form class="form-stack" method="post" action="{% url 'hosting:settings' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="set_password">
+                <div class="form-grid-2">
+                    <div class="field-group">
+                        <label for="set-pw">New password</label>
+                        <input class="input" id="set-pw" name="new_password1" type="password" minlength="8" required>
+                    </div>
+                    <div class="field-group">
+                        <label for="set-pw2">Confirm new password</label>
+                        <input class="input" id="set-pw2" name="new_password2" type="password" minlength="8" required>
+                    </div>
+                </div>
+                <div><button class="btn btn-primary btn-sm" type="submit">Set Password</button></div>
+            </form>
             {% endif %}
         </div>
     </div>
